@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: laundry_box_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: laundry_box_admin
+      POSTGRES_PASSWORD: laundry_box_pass
+      POSTGRES_DB: laundrybox_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - laundry_box_pgdata:/var/lib/postgresql/data
+
+volumes:
+  laundry_box_pgdata:
