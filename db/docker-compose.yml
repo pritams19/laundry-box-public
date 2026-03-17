@@ -1,16 +1,21 @@
 services:
   postgres:
     image: postgres:16
-    container_name: laundry_box_postgres
+    container_name: laundrybox_public_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: laundry_box_admin
-      POSTGRES_PASSWORD: laundry_box_pass
-      POSTGRES_DB: laundrybox_db
+      POSTGRES_USER: laundrybox_public_user
+      POSTGRES_PASSWORD: laundrybox_public_pass_2026
+      POSTGRES_DB: laundrybox_public_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - laundry_box_pgdata:/var/lib/postgresql/data
+      - laundrybox_public_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laundrybox_public_user -d laundrybox_public_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  laundry_box_pgdata:
+  laundrybox_public_pgdata:

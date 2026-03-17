@@ -1,521 +1,330 @@
 # LaundryBox
 
-A comprehensive, production-ready management system for laundry & dry-cleaning businesses. Features customer management, order tracking, payment processing, pricing configuration, detailed reporting, and complete audit trails.
+A comprehensive, production-ready management system for laundry & dry-cleaning businesses. Built with React, TypeScript, Node.js, Express, and PostgreSQL.
+
+> **🎯 Perfect for**: Laundry shops, dry cleaners, and garment care businesses looking for a modern, feature-rich management system.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-### Business Operations
-- **Order Management**: Create, track, and manage laundry orders with detailed item tracking
-- **Customer Management**: Maintain comprehensive customer records and order history
-- **Item & Service Catalog**: Configure laundry items and services with flexible pricing
-- **Dynamic Pricing**: Per-item and per-service pricing configuration
-- **Payment Processing**: Track payments with order integration
-- **Receipt Generation**: Professional invoices with terms & conditions, shareable links
-- **Customer Communication**: Order confirmations and payment reminders via WhatsApp
-
-### User Interface
-- **Responsive Design**: Works seamlessly on mobile, tablet, and desktop
-- **Dashboard Layout**: Sidebar navigation with collapsible menu
-- **Professional Branding**: Gradient backgrounds and modern UI
-- **Real-time Feedback**: Toast notifications for user actions
-
-### Administration
-- **User Management**: Role-based access control (Admin/Staff)
-- **Audit Logging**: Complete system activity tracking
-- **Reports & Analytics**: Business insights and performance metrics
-- **Dashboard**: Real-time business metrics
-
-### Technical Features
-- **Clean Architecture**: Modular, maintainable codebase
-- **Strong Validation**: Input validation at all layers
-- **JWT Authentication**: Secure token-based auth with logout support
-- **Role-Based Access Control**: Granular permissions
-- **RESTful API**: Well-documented, consistent API
-- **TypeScript**: Type-safe development throughout
-- **Accessibility**: ARIA labels, semantic HTML, keyboard navigation
+- 📦 **Order Management** - Create, track, and manage orders with detailed item tracking
+- 👥 **Customer Management** - Comprehensive customer records and order history
+- 💰 **Dynamic Pricing** - Flexible per-item and per-service pricing configuration
+- 💳 **Payment Processing** - Track payments with multiple payment modes
+- 🧾 **Professional Invoices** - Mobile-responsive receipts with WhatsApp sharing
+- 📊 **Reports & Analytics** - Real-time business metrics and insights
+- 🔐 **Role-Based Access** - Admin and staff user roles with proper authentication
+- 📝 **Audit Logging** - Complete system activity tracking
+- 📱 **Responsive Design** - Works on mobile, tablet, and desktop
 
 ---
 
-## Architecture
-
-This is a **monorepo** containing:
-
-```
-laundry-box/
-├── backend/           # Node.js + TypeScript + Express API
-├── frontend-v2/       # React + TypeScript + Vite frontend
-├── frontend/          # Next.js frontend (legacy)
-├── db/                # PostgreSQL database (Docker + SQL)
-└── README.md          # This file
-```
-
-### Tech Stack
-
-#### Backend
-- **Runtime**: Node.js 18+
-- **Language**: TypeScript
-- **Framework**: Express
-- **Database**: PostgreSQL
-- **Authentication**: JWT
-- **Validation**: Zod
-- **Security**: bcrypt, password policies
-- **Architecture**: Layered (Routes → Controllers → Services → Repositories)
-
-#### Frontend (v2 - Current)
-- **Framework**: React 18
-- **Language**: TypeScript
-- **Build Tool**: Vite
-- **Routing**: React Router v6
-- **State**: TanStack Query (React Query)
-- **UI**: shadcn/ui + Tailwind CSS
-- **Forms**: React Hook Form + Zod
-- **HTTP**: Axios
-
-#### Database
-- **DBMS**: PostgreSQL 16+
-- **Deployment**: Docker Compose
-- **Migrations**: SQL scripts
-
----
-
-## Quick Start
+## 🚀 Quick Start (5 Minutes)
 
 ### Prerequisites
 
 - **Node.js** 18+ and npm
-- **PostgreSQL** 16+ (or Docker)
+- **Docker** (for PostgreSQL database)
 - **Git**
 
-### 1. Clone Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/your-username/laundry-box-public.git
 cd laundry-box-public
 ```
 
-### 2. Setup Database
+### Step 2: Start the Database
 
-Using Docker (recommended):
 ```bash
 cd db
 docker-compose up -d
+cd ..
 ```
 
-Or import to local PostgreSQL:
+This will start PostgreSQL on **port 5433** (to avoid conflicts with other databases).
+
+### Step 3: Import the Database Schema
+
 ```bash
-psql -U postgres -d laundry_box -f db/laundry_box_backup.sql
+docker exec -i laundrybox_public_postgres psql -U laundrybox_public_user -d laundrybox_public_db < db/laundry_box_backup.sql
 ```
 
-### 3. Setup Backend
+**Verify it worked:**
+```bash
+docker exec -it laundrybox_public_postgres psql -U laundrybox_public_user -d laundrybox_public_db -c "\dt"
+```
+
+You should see tables like: `users`, `customers`, `orders`, `payments`, etc.
+
+### Step 4: Create Your First Admin User
 
 ```bash
 cd backend
-
-# Install dependencies
 npm install
+npm run bootstrap
+```
 
-# Create .env file
-cat > .env << EOF
-NODE_ENV=development
-PORT=8080
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=laundry_box
-DB_USER=postgres
-DB_PASSWORD=postgres
-JWT_SECRET=$(openssl rand -base64 32)
-EOF
+This will create an admin user with these credentials:
+- **Username**: `admin`
+- **Password**: `Admin@12345`
 
-# Start server
+⚠️ **Important**: Change this password after first login!
+
+### Step 5: Start the Backend
+
+```bash
+# (You should already be in the backend folder)
 npm run dev
 ```
 
 Backend will run on `http://localhost:8080`
 
-### 4. Setup Frontend
-
-```bash
-cd frontend-v2
-
-# Install dependencies
-npm install
-# or use bun
-bun install
-
-# Create .env file
-cat > .env << EOF
-VITE_API_BASE_URL=http://localhost:8080
-EOF
-
-# Start dev server
-npm run dev
-# or
-bun dev
+**Expected output:**
+```
+LaundryBox backend running on port 8080
 ```
 
-Frontend will run on `http://localhost:3000`
+### Step 6: Start the Frontend
 
-### 5. Access Application
-
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8080
-- **API Health**: http://localhost:8080/health
-
-### Default Login Credentials
-
-Check your database for default users or create one using the API:
-
-```bash
-# Example: Create admin user
-curl -X POST http://localhost:8080/users \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "admin",
-    "password": "Admin@123",
-    "role": "admin",
-    "fullName": "System Admin"
-  }'
-```
-
----
-
-## Documentation
-
-- **Backend API**: See [backend/README.md](backend/README.md)
-  - API endpoints and contracts
-  - Authentication guide
-  - Database schema
-  - Architecture details
-
-- **Frontend**: See [frontend-v2/README.md](frontend-v2/README.md)
-  - Component structure
-  - Routing and navigation
-  - State management
-  - UI components
-
-- **Database**: See [db/README.md](db/README.md) (if exists)
-  - Schema design
-  - Setup instructions
-  - Backup/restore
-
----
-
-## Project Structure
-
-### Backend Structure
-
-```
-backend/
-├── src/
-│   ├── config/         # Configuration (db, env)
-│   ├── middlewares/    # Express middlewares (auth, validation, error, logging)
-│   ├── modules/        # Feature modules
-│   │   ├── auth/       # Authentication (login, logout)
-│   │   ├── users/      # User management
-│   │   ├── customers/  # Customer management
-│   │   ├── items/      # Item catalog
-│   │   ├── services/   # Service catalog
-│   │   ├── pricing/    # Pricing configuration
-│   │   ├── orders/     # Order management
-│   │   ├── payments/   # Payment processing
-│   │   ├── dashboard/  # Dashboard statistics & metrics
-│   │   ├── reports/    # Business reports
-│   │   └── audit/      # Audit logging
-│   ├── shared/         # Shared resources
-│   │   ├── enums/      # Centralized enums
-│   │   ├── errors/     # Custom error classes
-│   │   └── types/      # Shared TypeScript types
-│   ├── types/          # Type definitions (db.types.ts, express.d.ts)
-│   ├── utils/          # Utilities (pagination, password)
-│   ├── app.ts          # Express app setup
-│   ├── server.ts       # HTTP server
-│   └── index.ts        # Entry point
-├── package.json
-└── tsconfig.json
-```
-
-### Frontend Structure
-
-```
-frontend/
-├── public/             # Static assets (favicon, robots.txt)
-├── src/
-│   ├── components/     # Reusable UI components
-│   │   ├── ui/         # shadcn/ui components
-│   │   ├── layout/     # Layout components (DashboardLayout, Sidebar)
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── NavLink.tsx
-│   │   └── OrderReceipt.tsx  # Mobile-responsive invoice component
-│   ├── contexts/       # React contexts (AuthContext)
-│   ├── hooks/          # Custom React hooks (use-mobile, use-toast, useFormData, usePaginatedData)
-│   ├── lib/            # API services and utilities
-│   │   ├── api/        # API service layer
-│   │   │   ├── client.ts           # Axios instance & interceptors
-│   │   │   ├── auth.service.ts
-│   │   │   ├── customers.service.ts
-│   │   │   ├── orders.service.ts
-│   │   │   ├── items.service.ts
-│   │   │   ├── services.service.ts
-│   │   │   ├── pricing.service.ts
-│   │   │   ├── payments.service.ts
-│   │   │   ├── users.service.ts
-│   │   │   ├── reports.service.ts
-│   │   │   ├── audit.service.ts
-│   │   │   ├── dashboard.service.ts    # Dashboard statistics
-│   │   │   └── types.ts            # API types
-│   │   ├── whatsapp.ts             # WhatsApp integration utilities
-│   │   ├── logger.ts               # Logging utilities
-│   │   └── utils.ts
-│   ├── pages/          # Page components
-│   │   ├── Index.tsx
-│   │   ├── Auth.tsx
-│   │   ├── Dashboard.tsx
-│   │   ├── Orders.tsx
-│   │   ├── Customers.tsx
-│   │   ├── Items.tsx
-│   │   ├── Services.tsx
-│   │   ├── Pricing.tsx
-│   │   ├── Payments.tsx
-│   │   ├── Users.tsx
-│   │   ├── Reports.tsx
-│   │   ├── Audit.tsx
-│   │   ├── PublicInvoice.tsx    # Public invoice page (no auth)
-│   │   ├── Unauthorized.tsx
-│   │   └── NotFound.tsx
-│   ├── types/          # TypeScript types (database.ts)
-│   ├── App.tsx         # Root component
-│   ├── App.css
-│   ├── main.tsx        # Entry point
-│   └── index.css       # Global styles
-├── components.json     # shadcn/ui configuration
-├── tailwind.config.ts
-├── vite.config.ts
-└── package.json
-```
-
----
-
-## Authentication & Authorization
-
-### Authentication Flow
-
-1. User logs in with username/password
-2. Backend validates credentials and issues JWT token
-3. Frontend stores token in localStorage
-4. Token included in `Authorization` header for all requests
-5. Backend validates token on each request
-6. Logout revokes token (blacklist)
-
-### Roles & Permissions
-
-| Role | Permissions |
-|------|-------------|
-| **Admin** | Full system access (users, orders, customers, reports, audit logs) |
-| **Staff** | Operational access (orders, customers, payments, reports) |
-
----
-
-## WhatsApp Integration
-
-### Overview
-The system includes built-in WhatsApp integration for customer communication using the free wa.me URL scheme (no WhatsApp Business API costs).
-
-### Features
-- **Order Confirmations**: Share order details with customers immediately after order creation
-- **Payment Reminders**: Send payment reminders for unpaid orders
-- **Invoice Sharing**: Customers receive clickable links to view/download invoices
-- **Mobile Optimized**: Works seamlessly on all devices
-
-### How It Works
-1. **WhatsApp Buttons**: Available on Orders and Payments pages
-2. **Message Generation**: System creates pre-filled WhatsApp messages with order details and invoice link
-3. **Invoice URL**: Format: `https://your-domain.com/invoice/ORD-20260112-7108`
-4. **Public Access**: Invoices are accessible without login using order number
-5. **Redirect**: Opens WhatsApp Web or App based on device
-
-### Technical Details
-- **URL Scheme**: `https://wa.me/{phone}?text={encoded_message}`
-- **Phone Format**: Automatically formats to international (+91 country code)
-- **Order Numbers**: Random 4-digit suffix for security (e.g., ORD-20260112-7108)
-- **No API Costs**: Uses free WhatsApp URL scheme
-- **Browser Compatibility**: Works on Safari, Chrome, Firefox (mobile & desktop)
-
-### Security Considerations
-- Public invoice endpoint: `/api/orders/public/:orderNumber`
-- No authentication required for customer access
-- Random order numbers prevent easy guessing
-- Rate limiting recommended for production (future enhancement)
-
----
-
-## Development
-
-### Backend Development
-
-```bash
-cd backend
-npm run dev          # Start with hot reload
-npm run build        # Build for production
-npm run start        # Run production build
-```
-
-### Frontend Development
+Open a **new terminal**:
 
 ```bash
 cd frontend
-npm run dev          # Start dev server
-npm run build        # Production build
-npm run preview      # Preview production build
-npm run lint         # Lint code
+npm install
+npm run dev
 ```
 
-### Database Management
+Frontend will run on `http://localhost:5173`
+
+### Step 7: Login & Start Using! 🎉
+
+1. Open your browser: **http://localhost:5173/auth**
+2. Login with:
+   - Username: `admin`
+   - Password: `Admin@12345`
+3. **Change your password** immediately (go to Users section)
+4. Start managing your laundry business!
+
+---
+
+## 📁 Project Structure
+
+```
+laundry-box-public/
+├── backend/           # Node.js + Express API
+│   ├── src/
+│   │   ├── modules/   # Feature modules (auth, users, orders, etc.)
+│   │   ├── config/    # Database and environment config
+│   │   ├── middlewares/ # Auth, validation, error handling
+│   │   └── scripts/   # Bootstrap script for first admin
+│   └── package.json
+├── frontend/          # React + Vite app
+│   ├── src/
+│   │   ├── pages/     # Main pages (Dashboard, Orders, etc.)
+│   │   ├── components/ # Reusable UI components
+│   │   ├── lib/       # API client and utilities
+│   │   └── contexts/  # React contexts (Auth)
+│   └── package.json
+├── db/
+│   ├── docker-compose.yml  # PostgreSQL setup
+│   └── laundry_box_backup.sql  # Database schema
+└── docs/              # Deployment guides
+```
+
+---
+
+## 🛠️ Tech Stack
+
+### Backend
+- Node.js 18+ & TypeScript
+- Express.js
+- PostgreSQL 16
+- JWT Authentication
+- Zod for validation
+- Bcrypt for password hashing
+
+### Frontend
+- React 18 & TypeScript
+- Vite (build tool)
+- TanStack Query (data fetching)
+- shadcn/ui + Tailwind CSS
+- React Hook Form + Zod
+- Axios
+
+---
+
+## 📚 Additional Documentation
+
+- **[Database Credentials & Setup](docs/SETUP.md)** - Detailed database configuration
+- **[Creating Admin Users](docs/BOOTSTRAP_ADMIN.md)** - Troubleshooting admin creation
+- **[Deploy to Railway](docs/DEPLOYMENT_RAILWAY.md)** - Production deployment guide
+- **[Deploy to Vercel](docs/DEPLOYMENT_VERCEL.md)** - Frontend deployment guide
+- **[Security Audit Report](SECURITY_AUDIT.md)** - Security measures taken
+
+---
+
+## 🔧 Configuration
+
+### Database Configuration
+
+The database runs on **port 5433** by default (from `db/docker-compose.yml`):
+
+```yaml
+Database: laundrybox_public_db
+Username: laundrybox_public_user
+Password: laundrybox_public_pass_2026
+Port: 5433
+```
+
+These credentials are already configured in `backend/.env`.
+
+### Environment Variables
+
+**Backend** (`backend/.env`):
+```env
+NODE_ENV=development
+PORT=8080
+DB_HOST=localhost
+DB_PORT=5433
+DB_NAME=laundrybox_public_db
+DB_USER=laundrybox_public_user
+DB_PASSWORD=laundrybox_public_pass_2026
+JWT_SECRET=dev-jwt-secret-change-in-production-abc123xyz789
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+```
+
+**Frontend** (create `frontend/.env`):
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Database Connection Issues
+
+**Problem**: Backend can't connect to database
+```bash
+# Check if container is running
+docker ps | grep laundrybox_public_postgres
+
+# Check container logs
+docker logs laundrybox_public_postgres
+
+# Restart container
+cd db && docker-compose restart
+```
+
+### Port Already in Use
+
+**Problem**: Port 5433 or 8080 is already in use
+
+For database (port 5433):
+1. Edit `db/docker-compose.yml`: change `5433:5432` to `5434:5432`
+2. Edit `backend/.env`: change `DB_PORT=5433` to `DB_PORT=5434`
+
+For backend (port 8080):
+1. Edit `backend/.env`: change `PORT=8080` to `PORT=8081`
+2. Edit `frontend/.env`: change `VITE_API_BASE_URL` to use port 8081
+
+### Can't Create Admin User
+
+**Problem**: `npm run bootstrap` fails
 
 ```bash
-cd db
-docker-compose up -d     # Start database
-docker-compose down      # Stop database
-docker-compose logs -f   # View logs
+# Make sure database is running
+docker ps | grep laundrybox_public_postgres
+
+# Make sure schema is imported
+docker exec -it laundrybox_public_postgres psql -U laundrybox_public_user -d laundrybox_public_db -c "\dt"
+
+# Make sure backend dependencies are installed
+cd backend && npm install
+
+# Try again
+npm run bootstrap
 ```
 
----
-
-## API Overview
-
-### Base URL
-```
-http://localhost:8080
-```
-
-### Key Endpoints
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/health` | GET | No | Health check |
-| `/auth/login` | POST | No | User login |
-| `/auth/logout` | POST | Yes | User logout |
-| `/users` | GET, POST | Admin | User management |
-| `/customers` | GET, POST | Yes | Customer management |
-| `/items` | GET, POST | Yes | Item catalog |
-| `/services` | GET, POST | Yes | Service catalog |
-| `/pricing` | GET, POST | Yes | Pricing configuration |
-| `/dashboard/stats` | GET | Yes | Dashboard statistics |
-| `/orders` | GET, POST | Yes | Order management |
-| `/orders/public/:orderNumber` | GET | No | Public invoice access |
-| `/payments` | GET, POST | Yes | Payment processing |
-| `/payments/summary` | GET | Yes | Payment statistics |
-| `/reports/*` | GET | Admin | Business reports |
-| `/audit-logs` | GET | Admin | Audit trail |
-
-See [backend/README.md](backend/README.md) for complete API documentation.
-
----
-
-## Deployment
-
-### Backend Deployment
-
-**Option 1: Docker**
-```bash
-cd backend
-docker build -t laundry-box-backend .
-docker run -p 3000:3000 --env-file .env laundry-box-backend
-```
-
-**Option 2: Traditional Hosting** (Heroku, AWS, DigitalOcean)
-```bash
-npm run build
-npm run start
-```
-
-Set environment variables on your hosting platform.
-
-### Frontend Deployment
-
-**Option 1: Vercel/Netlify** (Recommended)
-- Connect GitHub repository
-- Set build command: `npm run build`
-- Set publish directory: `dist`
-- Add environment variable: `VITE_API_BASE_URL`
-
-**Option 2: Static Hosting** (AWS S3, Nginx)
-```bash
-npm run build
-# Upload dist/ folder to hosting
-```
-
-### Database Deployment
-
-- **Managed**: AWS RDS, Google Cloud SQL, Azure Database
-- **Self-hosted**: PostgreSQL on VPS with Docker
-
----
-
-## Troubleshooting
-
-### Backend Issues
-
-**Cannot connect to database**
-- Check PostgreSQL is running: `docker ps` or `pg_isready`
-- Verify `.env` database credentials
-- Check database exists: `psql -U postgres -l`
-
-**Port already in use**
-- Change `PORT` in `.env`
-- Kill process: `lsof -ti:3000 | xargs kill -9`
-
-### Frontend Issues
-
-**API connection failed**
-- Ensure backend is running
-- Check `VITE_API_BASE_URL` in `.env`
-- Check browser console for CORS errors
-- Verify backend CORS settings
-
-**Build errors**
-- Clear cache: `rm -rf node_modules/.vite`
-- Reinstall: `rm -rf node_modules && npm install`
-
----
-
-## Testing
+### Frontend Build Errors
 
 ```bash
-# Backend tests (when implemented)
-cd backend
-npm test
+# Clear node_modules and reinstall
+cd frontend
+rm -rf node_modules
+npm install
 
-# Frontend tests (when implemented)
-cd frontend-v2
-npm test
+# Try again
+npm run dev
 ```
 
 ---
 
-## Contributing
+## 🎯 What's Next?
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+After logging in for the first time:
 
----
-
-## License
-
-Private - All rights reserved
+1. **Change your password** - Go to Users section and update the admin password
+2. **Add items** - Go to Items section and add your laundry items (shirt, pants, etc.)
+3. **Add services** - Go to Services section and add services (wash, dry clean, iron, etc.)
+4. **Configure pricing** - Go to Pricing section and set prices for each item-service combination
+5. **Add customers** - Go to Customers section and add your first customer
+6. **Create orders** - Go to Orders section and create your first order!
 
 ---
 
-## Author
+## 📖 API Documentation
 
-**Pritam Deb**
+The backend API runs on `http://localhost:8080/api`
+
+### Main Endpoints:
+
+- **Auth**: `/api/auth/login`, `/api/auth/logout`
+- **Users**: `/api/users` (admin only)
+- **Customers**: `/api/customers`
+- **Items**: `/api/items`
+- **Services**: `/api/services`
+- **Pricing**: `/api/pricing`
+- **Orders**: `/api/orders`
+- **Payments**: `/api/payments`
+- **Dashboard**: `/api/dashboard/stats`
+- **Reports**: `/api/reports`
+- **Audit**: `/api/audit` (admin only)
+
+Health check: `GET /health`
 
 ---
 
-## License
+## 🤝 Contributing
 
-Private - All rights reserved
+This is an open-source project. Feel free to:
+- Report bugs
+- Suggest features  
+- Submit pull requests
+- Use it for your business (it's MIT licensed!)
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Pritam Deb
+
+---
+
+## ⭐ Star This Repo!
+
+If you find this project useful, please give it a star! It helps others discover it.
+
+---
+
+## 💬 Questions or Issues?
+
+- Check the [docs/](docs/) folder for detailed guides
+- Review [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for security info
+- Open an issue on GitHub if you need help
+
+Happy laundering! 🧺✨
